@@ -20,7 +20,35 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut position = 50;
+    let mut count = 0;
+    let rotations: Vec<&str> = input.lines().collect();
+    for rotation in rotations {
+        let (direction, distance) = rotation.split_at(1);
+        let distance = distance.parse::<i32>().expect("Distance unparseable");
+        let full_revolutions = distance / 100;
+        count += full_revolutions;
+        let distance = distance.rem_euclid(100);
+        if distance == 0 {
+            continue;
+        }
+        if direction == "R" {
+            if position + distance > 100 {
+                count += 1;
+            }
+            position = (position + distance).rem_euclid(100);
+        } else {
+            if position - distance < 0 && position != 0 {
+                count += 1;
+            }
+            position = (position - distance).rem_euclid(100);
+        }
+        if position == 0 {
+            count += 1;
+        }
+        println!("{rotation:?}{position:?}:::::{count:?}");
+    }
+    Some(count as u64)
 }
 
 #[cfg(test)]
