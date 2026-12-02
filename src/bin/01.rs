@@ -1,54 +1,78 @@
+use std::collections::{BinaryHeap, HashMap};
+
 advent_of_code::solution!(1);
 
-pub fn part_one(input: &str) -> Option<u64> {
-    let mut position = 50;
-    let mut count = 0;
-    let rotations: Vec<&str> = input.lines().collect();
-    for rotation in rotations {
-        let (direction, distance) = rotation.split_at(1);
-        let distance = distance.parse::<i32>().expect("Distance unparseable");
-        if direction == "R" {
-            position = (position + distance).rem_euclid(100);
-        } else {
-            position = (position - distance).rem_euclid(100);
-        }
-        if position == 0 {
-            count += 1;
-        }
+#[derive(PartialEq, Eq, Debug, Clone)]
+struct Id {
+    id: u64,
+    count: u64,
+}
+
+impl PartialOrd for Id {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
     }
-    Some(count)
+}
+
+impl Ord for Id {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        other.count.cmp(&self.count)
+    }
+}
+
+pub fn part_one(input: &str) -> Option<u64> {
+    let ids: Vec<&str> = input.lines().collect();
+    let mut map: HashMap<u64, u64> = HashMap::new();
+    let mut vec = Vec::new();
+    for id in ids {
+        let id = id.parse::<u64>().expect("id unparseable");
+        *map.entry(id).or_insert(0) += 1;
+    }
+    for (id, count) in map {
+        let id = Id { id, count };
+        vec.push(id);
+    }
+    vec.sort_unstable();
+
+    let top_three = vec.iter().take(3).fold(1, |acc, id| acc * id.id);
+
+    Some(top_three)
+}
+
+#[derive(PartialEq, Eq, Debug, Clone)]
+struct ReverseId {
+    id: u64,
+    count: u64,
+}
+
+impl PartialOrd for ReverseId {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for ReverseId {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.count.cmp(&other.count)
+    }
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let mut position = 50;
-    let mut count = 0;
-    let rotations: Vec<&str> = input.lines().collect();
-    for rotation in rotations {
-        let (direction, distance) = rotation.split_at(1);
-        let distance = distance.parse::<i32>().expect("Distance unparseable");
-        let full_revolutions = distance / 100;
-        count += full_revolutions;
-        let distance = distance.rem_euclid(100);
-        if distance == 0 {
-            continue;
-        }
-        if direction == "R" {
-            if position + distance > 100 {
-                count += 1;
-            }
-            position = (position + distance).rem_euclid(100);
-        } else {
-            if position - distance < 0 && position != 0 {
-                count += 1;
-            }
-            position = (position - distance).rem_euclid(100);
-        }
-        if position == 0 {
-            count += 1;
-        }
-        println!("{rotation:?}{position:?}:::::{count:?}");
+    let ids: Vec<&str> = input.lines().collect();
+    let mut map: HashMap<u64, u64> = HashMap::new();
+    let mut vec = Vec::new();
+    for id in ids {
+        let id = id.parse::<u64>().expect("id unparseable");
+        *map.entry(id).or_insert(0) += 1;
     }
-    Some(count as u64)
+    for (id, count) in map {
+        let id = ReverseId { id, count };
+        vec.push(id);
+    }
+    vec.sort_unstable();
+
+    let top_three = vec.iter().take(3).fold(1, |acc, id| acc * id.id);
+    Some(top_three)
 }
 
 #[cfg(test)]
